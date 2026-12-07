@@ -1,0 +1,183 @@
+version: "3.8"
+
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/nginx.conf
+    networks:
+      - net-edge
+      - net-auth
+      - net-mail
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak_pass
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: http://localhost/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    configs:
+      - source: realm
+        target: /opt/keycloak/data/import/bidhub-realm.json
+    networks:
+      - net-auth
+      - net-auth-db
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  keycloak-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak_pass
+    volumes:
+      - keycloak-data:/var/lib/postgresql/data
+    networks:
+      - net-auth-db
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  auction-api:
+    image: bidhub/auction-api:1.0
+    hostname: "auction-api-{{.Task.Slot}}"
+    environment:
+      DB_HOST: auction-db
+      DB_PORT: "5432"
+      DB_NAME: bidhub
+      DB_USER: bidhub
+      DB_PASSWORD: bidhub_pass
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080/auth
+      KEYCLOAK_PUBLIC_URL: http://localhost/auth
+      KEYCLOAK_REALM: bidhub
+      KEYCLOAK_CLIENT_ID: bidhub-web
+      JWT_AUDIENCE: bidhub-api
+    networks:
+      - net-edge
+      - net-auth
+      - net-data
+      - net-cache
+      - net-events
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: any
+
+  auction-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: bidhub
+      POSTGRES_USER: bidhub
+      POSTGRES_PASSWORD: bidhub_pass
+    volumes:
+      - auction-data:/var/lib/postgresql/data
+    networks:
+      - net-data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - net-cache
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: bidhub
+      RABBITMQ_DEFAULT_PASS: bidhub_pass
+    networks:
+      - net-events
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  auction-worker:
+    image: bidhub/auction-worker:1.0
+    hostname: "auction-worker-{{.Task.Slot}}"
+    environment:
+      DB_HOST: auction-db
+      DB_PORT: "5432"
+      DB_NAME: bidhub
+      DB_USER: bidhub
+      DB_PASSWORD: bidhub_pass
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      CLOSE_INTERVAL: "10"
+    networks:
+      - net-data
+      - net-cache
+      - net-events
+      - net-mail
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    environment:
+      MP_WEBROOT: /mail
+    networks:
+      - net-mail
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+networks:
+  net-edge:
+    driver: overlay
+  net-auth:
+    driver: overlay
+  net-auth-db:
+    driver: overlay
+  net-data:
+    driver: overlay
+  net-cache:
+    driver: overlay
+  net-events:
+    driver: overlay
+  net-mail:
+    driver: overlay
+
+volumes:
+  keycloak-data:
+  auction-data:
+
+configs:
+  nginx_conf:
+    file: ./gateway/nginx.conf
+  realm:
+    file: ./keycloak/bidhub-realm.json

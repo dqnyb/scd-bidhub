@@ -1,0 +1,201 @@
+{
+  "realm": "bidhub",
+  "displayName": "BidHub",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      {
+        "name": "licitator",
+        "description": "Poate licita si trimite propuneri"
+      },
+      {
+        "name": "vanzator",
+        "description": "Poate crea si gestiona loturi"
+      },
+      {
+        "name": "admin",
+        "description": "Poate suspenda loturi si utilizatori"
+      },
+      {
+        "name": "offline_access"
+      },
+      {
+        "name": "uma_authorization"
+      },
+      {
+        "name": "default-roles-bidhub",
+        "description": "Roluri primite automat de orice cont nou",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "licitator",
+            "offline_access",
+            "uma_authorization"
+          ]
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-bidhub",
+    "composite": true
+  },
+  "clients": [
+    {
+      "clientId": "bidhub-web",
+      "name": "BidHub",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost/*",
+        "https://oauth.pstmn.io/v1/callback"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-bidhub-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "bidhub-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "a0000000-0000-4000-8000-000000000001",
+      "username": "admin1",
+      "email": "admin1@bidhub.test",
+      "emailVerified": true,
+      "firstName": "Andrei",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "parola123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-bidhub",
+        "admin"
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000002",
+      "username": "vanzator1",
+      "email": "vanzator1@bidhub.test",
+      "emailVerified": true,
+      "firstName": "Vlad",
+      "lastName": "Popescu",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "parola123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-bidhub",
+        "vanzator"
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000003",
+      "username": "vanzator2",
+      "email": "vanzator2@bidhub.test",
+      "emailVerified": true,
+      "firstName": "Elena",
+      "lastName": "Ionescu",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "parola123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-bidhub",
+        "vanzator"
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "username": "licitator1",
+      "email": "licitator1@bidhub.test",
+      "emailVerified": true,
+      "firstName": "Ion",
+      "lastName": "Marin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "parola123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-bidhub"
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000005",
+      "username": "licitator2",
+      "email": "licitator2@bidhub.test",
+      "emailVerified": true,
+      "firstName": "Maria",
+      "lastName": "Dobre",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "parola123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-bidhub"
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000006",
+      "username": "licitator3",
+      "email": "licitator3@bidhub.test",
+      "emailVerified": true,
+      "firstName": "Radu",
+      "lastName": "Stan",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "parola123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-bidhub"
+      ]
+    }
+  ]
+}
