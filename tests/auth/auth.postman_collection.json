@@ -1,0 +1,527 @@
+{
+  "info": {
+    "name": "BidHub - autentificare si roluri",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login licitator1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token_licitator\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "licitator1"
+            },
+            {
+              "key": "password",
+              "value": "parola123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "Login vanzator1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token_vanzator\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "vanzator1"
+            },
+            {
+              "key": "password",
+              "value": "parola123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "Login admin1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token_admin\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "admin1"
+            },
+            {
+              "key": "password",
+              "value": "parola123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "Login licitator1 cu parola gresita",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "licitator1"
+            },
+            {
+              "key": "password",
+              "value": "gresita"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "GET /me fara token -> 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "GET /me cu token invalid -> 401",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"token_invalid\", \"abc.def.ghi\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_invalid}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "GET /me licitator1 -> profil creat din token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const p = pm.response.json();",
+              "pm.test(\"username din token\", () => pm.expect(p.username).to.eql(\"licitator1\"));",
+              "pm.test(\"email din token\", () => pm.expect(p.email).to.eql(\"licitator1@bidhub.test\"));",
+              "pm.test(\"rol implicit licitator\", () => pm.expect(p.role).to.eql(\"licitator\"));",
+              "pm.test(\"fara parola in profil\", () => pm.expect(p).to.not.have.property(\"password\"));",
+              "pm.collectionVariables.set(\"licitator_id\", p.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_licitator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "GET /me licitator1 din nou -> acelasi profil",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"nu se creeaza un profil nou\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"licitator_id\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_licitator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "GET /me vanzator1 -> rol vanzator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"rol vanzator\", () => pm.expect(pm.response.json().role).to.eql(\"vanzator\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "GET /me admin1 -> rol admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"rol admin\", () => pm.expect(pm.response.json().role).to.eql(\"admin\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "POST /lots ca licitator -> 403",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"closes_at\", new Date(Date.now() + 60 * 60000).toISOString());",
+              "pm.collectionVariables.set(\"lot_title\", \"Lot interzis\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_licitator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{lot_title}}\",\n  \"description\": \"Lot creat de testele automate\",\n  \"category\": \"test\",\n  \"start_price\": 100,\n  \"min_increment\": 10,\n  \"closes_at\": \"{{closes_at}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /admin/users ca vanzator -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/users/{{licitator_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_suspended\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /admin/users ca admin -> suspenda licitator1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"suspendat\", () => pm.expect(pm.response.json().is_suspended).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/users/{{licitator_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_suspended\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /me licitator1 suspendat -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_licitator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me"
+      }
+    },
+    {
+      "name": "PATCH /admin/users ca admin -> reactiveaza licitator1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"reactivat\", () => pm.expect(pm.response.json().is_suspended).to.be.false);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/admin/users/{{licitator_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_suspended\": false\n}"
+        }
+      }
+    }
+  ]
+}

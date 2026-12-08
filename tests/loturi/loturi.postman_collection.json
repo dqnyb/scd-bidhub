@@ -1,0 +1,914 @@
+{
+  "info": {
+    "name": "BidHub - loturi",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login vanzator1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token_vanzator\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "vanzator1"
+            },
+            {
+              "key": "password",
+              "value": "parola123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "Login vanzator2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token_vanzator2\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "vanzator2"
+            },
+            {
+              "key": "password",
+              "value": "parola123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "Login licitator1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token_licitator\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "bidhub-web"
+            },
+            {
+              "key": "username",
+              "value": "licitator1"
+            },
+            {
+              "key": "password",
+              "value": "parola123"
+            }
+          ]
+        },
+        "url": "{{base_url}}/auth/realms/bidhub/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "GET /lots public -> lista fara DRAFT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test(\"are paginare\", () => pm.expect(d).to.include.keys(\"items\", \"page\", \"size\", \"total\"));",
+              "pm.test(\"niciun lot DRAFT\", () => d.items.forEach(l => pm.expect(l.status).to.not.eql(\"DRAFT\")));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots?size=100"
+      }
+    },
+    {
+      "name": "GET /lots?q=ceas -> cautare dupa titlu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.test(\"gaseste cel putin un lot\", () => pm.expect(d.total).to.be.above(0));",
+              "pm.test(\"toate titlurile contin ceas\", () => d.items.forEach(l => pm.expect(l.title.toLowerCase()).to.include(\"ceas\")));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots?q=ceas"
+      }
+    },
+    {
+      "name": "GET /lots?status=OPEN&category=ceasuri -> filtrare",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"doar OPEN din categoria ceasuri\", () => pm.response.json().items.forEach(l => { pm.expect(l.status).to.eql(\"OPEN\"); pm.expect(l.category).to.eql(\"ceasuri\"); }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots?status=OPEN&category=ceasuri"
+      }
+    },
+    {
+      "name": "GET /lots?page=1&size=2 -> paginare",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"cel mult 2 loturi\", () => pm.expect(pm.response.json().items.length).to.be.at.most(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots?page=1&size=2"
+      }
+    },
+    {
+      "name": "GET /lots?status=XYZ -> 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots?status=XYZ"
+      }
+    },
+    {
+      "name": "POST /lots vanzator1 -> 201 DRAFT",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"closes_at\", new Date(Date.now() + 60 * 60000).toISOString());",
+              "pm.collectionVariables.set(\"lot_title\", \"Lampa veche \" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "const l = pm.response.json();",
+              "pm.test(\"starea DRAFT\", () => pm.expect(l.status).to.eql(\"DRAFT\"));",
+              "pm.test(\"pretul curent = pretul de pornire\", () => pm.expect(l.current_price).to.eql(l.start_price));",
+              "pm.collectionVariables.set(\"lot_id\", l.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{lot_title}}\",\n  \"description\": \"Lot creat de testele automate\",\n  \"category\": \"test\",\n  \"start_price\": 100,\n  \"min_increment\": 10,\n  \"closes_at\": \"{{closes_at}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /lots cu pret negativ -> 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{lot_title}}\",\n  \"description\": \"Lot creat de testele automate\",\n  \"category\": \"test\",\n  \"start_price\": -5,\n  \"min_increment\": 10,\n  \"closes_at\": \"{{closes_at}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /lots cu ora in trecut -> 400",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"closes_at\", new Date(Date.now() + -60 * 60000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{lot_title}}\",\n  \"description\": \"Lot creat de testele automate\",\n  \"category\": \"test\",\n  \"start_price\": 100,\n  \"min_increment\": 10,\n  \"closes_at\": \"{{closes_at}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /lots fara token -> 401",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"closes_at\", new Date(Date.now() + 60 * 60000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{lot_title}}\",\n  \"description\": \"Lot creat de testele automate\",\n  \"category\": \"test\",\n  \"start_price\": 100,\n  \"min_increment\": 10,\n  \"closes_at\": \"{{closes_at}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /lots/{id} DRAFT fara token -> 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}"
+      }
+    },
+    {
+      "name": "GET /lots/{id} DRAFT ca proprietar -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}"
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} titlu in DRAFT -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"titlu schimbat\", () => pm.expect(pm.response.json().title).to.eql(\"Lampa veche din alama\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lampa veche din alama\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} DRAFT de alt vanzator -> 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator2}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"OPEN\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} publica -> OPEN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const l = pm.response.json();",
+              "pm.test(\"starea OPEN\", () => pm.expect(l.status).to.eql(\"OPEN\"));",
+              "pm.test(\"opens_at setat\", () => pm.expect(l.opens_at).to.not.be.null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"OPEN\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} publicat, de alt vanzator -> 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator2}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} modificare dupa publicare -> 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Alt titlu\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /lots/{id} publicat, fara token -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}"
+      }
+    },
+    {
+      "name": "GET /lots/{id}/bids -> istoric gol",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"nicio oferta\", () => pm.expect(pm.response.json().total).to.eql(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}/bids"
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} anulare fara oferte -> 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"starea CANCELLED\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELLED\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} anulare a doua oara -> 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /lots al doilea lot",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"closes_at\", new Date(Date.now() + 60 * 60000).toISOString());",
+              "pm.collectionVariables.set(\"lot_title\", \"Radio vechi \" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"lot2_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"{{lot_title}}\",\n  \"description\": \"Lot creat de testele automate\",\n  \"category\": \"test\",\n  \"start_price\": 100,\n  \"min_increment\": 10,\n  \"closes_at\": \"{{closes_at}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} publica al doilea lot",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot2_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"OPEN\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /lots/{id}/bids licitator1 -> 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_licitator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot2_id}}/bids",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 110\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH /lots/{id} anulare cu oferte -> 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_vanzator}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/{{lot2_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CANCELLED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /lots/999999 -> 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/lots/999999"
+      }
+    }
+  ]
+}
