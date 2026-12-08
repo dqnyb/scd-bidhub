@@ -100,7 +100,7 @@ def patch_lot(lot_id: int, body: LotPatch, user: UserProfile = Depends(current_u
     if lot.seller_id != user.id and user.role != "admin":
         raise HTTPException(403, "Lotul nu iti apartine")
 
-    data = body.model_dump(exclude_unset=True)
+    data = body.model_dump(exclude_none=True)
     status = data.pop("status", None)
     if "closes_at" in data and data["closes_at"] <= datetime.now(timezone.utc):
         raise HTTPException(400, "Ora de inchidere trebuie sa fie in viitor")
